@@ -1,0 +1,14 @@
+#!/bin/sh
+rtm_dir=${0%/*}
+if [ -L "$0" ] || [ ! -f "$rtm_dir/driver.py" ]; then
+    rtm_path=$(readlink -f -- "$0") || exit 1
+    rtm_dir=${rtm_path%/*}
+fi
+if [ "$1" = run ] && [ "$#" -ge 2 ]; then
+    if [ -x "$rtm_dir/rtm-run" ]; then
+        exec "$rtm_dir/rtm-run" "$rtm_dir/driver.py" "$@"
+    elif [ -x "$rtm_dir/build/rtm-run" ]; then
+        exec "$rtm_dir/build/rtm-run" "$rtm_dir/driver.py" "$@"
+    fi
+fi
+exec python3 "$rtm_dir/driver.py" "$@"
